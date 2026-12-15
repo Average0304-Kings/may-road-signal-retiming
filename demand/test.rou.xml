@@ -1,0 +1,6 @@
+<routes>
+    <vType id="car" vClass="passenger"/>
+    <trip id="t1" type="car" depart="0"  from="626290488#0" to="-615986919#1" departLane="best"/>
+    <trip id="t2" type="car" depart="10" from="626290488#0" to="-615986919#1" departLane="best"/>
+    <trip id="t3" type="car" depart="20" from="626290488#0" to="-615986919#1" departLane="best"/>
+</routes>
