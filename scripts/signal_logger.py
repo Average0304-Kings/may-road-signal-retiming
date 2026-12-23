@@ -40,16 +40,42 @@ end_t = i / fps
 with open("signal_log.csv", "w", newline="") as f:
     wr = csv.writer(f); wr.writerow(["time_s", "signal", "state"]); wr.writerows(log)
 
-print("\nDurations (seconds) per signal, ignoring the first and last partial states:")
-for name in boxes:
-    ev = [(t, s) for t, n, s in log if n == name]
-    segs = [(ev[k][1], ev[k + 1][0] - ev[k][0]) for k in range(len(ev) - 1)][1:-1]
-    for st in ("green", "amber", "red"):
-        d = [round(x, 1) for s, x in segs if s == st]
-        if d:
-            print(f"  {name:22s} {st:6s} n={len(d):3d} mean={np.mean(d):5.1f} min={min(d):5.1f} max={max(d):5.1f}")
-    starts = [t for t, s in ev if s == "green"]
-    if len(starts) > 2:
-        cyc = np.diff(starts)
-        print(f"  {name:22s} cycle (green start to green start): mean={cyc.mean():.1f} min={cyc.min():.1f} max={cyc.max():.1f}")
-print("\nFull log saved to signal_log.csv. Total video length: %.0f s" % end_t)
+def clean(ev, end_t, min_dwell=1.0, max_off_gap=2.5):
+    """Remove flicker: short 'off' gaps and very short states are merged into the state before them."""
+    segs = []
+    for i, (t, st) in enumerate(ev):
+        e = ev[i + 1][0] if i + 1 < len(ev) else end_t
+        if st == "off" and e - t < max_off_gap:
+            st = None
+        elif st not in ("off", "amber") and e - t < min_dwell:
+            st = None
+        segs.append([t, e, st])
+    res = []
+    for t, e, st in segs:
+        if st is None:
+            if res:
+                res[-1][1] = e
+        elif res and res[-1][2] == st:
+            res[-1][1] = e
+        else:
+            res.append([t, e, st])
+    return res
+
+print("\nCleaned durations (seconds) per signal, ignoring first and last partial states.")
+print("Trust a head only if its numbers look like a real signal (amber 3-4 s, repeating cycle).")
+with open("signal_phases_clean.csv", "w", newline="") as f:
+    wr = csv.writer(f); wr.writerow(["signal", "state", "start_s", "end_s", "duration_s"])
+    for name in boxes:
+        ev = [(t, s) for t, n, s in log if n == name]
+        c = clean(ev, end_t) if ev else []
+        for t, e, st in c:
+            wr.writerow([name, st, round(t, 1), round(e, 1), round(e - t, 1)])
+        for st in ("green", "amber", "red"):
+            d = [e - t for t, e, x in c[1:-1] if x == st]
+            if d:
+                print(f"  {name:22s} {st:6s} n={len(d):3d} mean={np.mean(d):5.1f} min={min(d):5.1f} max={max(d):5.1f}")
+        starts = [t for t, e, x in c if x == "green"]
+        if len(starts) > 2:
+            cyc = np.diff(starts)
+            print(f"  {name:22s} green starts at: {[round(x) for x in starts][:20]}")
+print("\nRaw changes: signal_log.csv. Cleaned segments: signal_phases_clean.csv. Video length: %.0f s" % end_t)
