@@ -1,0 +1,27 @@
+<routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/routes_file.xsd">
+    <!-- Baseline demand from the 5-min hand count (video 2:00-7:00, 22 Dec 2026, ~3pm, school holidays).
+         Counts x12 = veh/h.  Poisson arrivals (probability per second).
+         Use the scale option (1.5, 2, 3) for the peak scenarios. -->
+    <vType id="car"   vClass="passenger" length="4.5"  minGap="2.0" accel="2.6" decel="4.5" sigma="0.5"/>
+    <vType id="car_str" vClass="taxi" length="4.5"  minGap="2.0" accel="2.6" decel="4.5" sigma="0.5"/>  <!-- same as car; vClass taxi is only used to keep these cars out of the shared lane (network lane -626290489#2_0) -->
+    <vType id="truck" vClass="truck"     length="10.0" minGap="2.0" accel="1.3" decel="4.0" sigma="0.5" maxSpeed="13.89"/>
+    <vTypeDistribution id="rt_mix">
+        <vType id="rt_car"   vClass="passenger" length="4.5"  minGap="2.0" accel="2.6" decel="4.5" sigma="0.5" probability="0.89"/>
+        <vType id="rt_truck" vClass="truck"     length="10.0" minGap="2.0" accel="1.3" decel="4.0" sigma="0.5" maxSpeed="13.89" probability="0.11"/>
+    </vTypeDistribution>
+
+    <!-- May Rd from SW (approach under study) -->
+    <flow id="SW_right"    type="rt_mix" begin="0" end="3600" probability="0.0600" from="26660484#1" to="-615986919#1" departLane="best" departSpeed="max"/>  <!-- 18 in 5 min = 216 veh/h, 2 heavy -->
+    <flow id="SW_straight" type="car"    begin="0" end="3600" probability="0.0533" from="26660484#1" to="316898558#0"   departLane="best" departSpeed="max"/>  <!-- 16 in 5 min = 192 veh/h -->
+    <flow id="SW_left"     type="car"    begin="0" end="3600" probability="0.0167" from="26660484#1" to="-615986918#1"  departLane="best" departSpeed="max"/>  <!-- 5 in 5 min = 60 veh/h -->
+
+    <!-- May Rd from NE (opposing) -->
+    <flow id="NE_straight_main" type="car_str" begin="0" end="3600" probability="0.0677" from="-316898558#1" to="-26660484#1" departLane="best" departSpeed="max"/>  <!-- 70% of 29 in 5 min: uses the straight-only lane -->
+    <flow id="NE_straight_pass" type="car"     begin="0" end="3600" probability="0.0290" from="-316898558#1" to="-26660484#1" departLane="best" departSpeed="max"/>  <!-- 30%: skips ahead in the shared left/straight lane. 29 in 5 min = 348 veh/h in total -->
+
+    <flow id="NE_right"    type="car"    begin="0" end="3600" probability="0.0333" from="-316898558#1" to="-615986918#1" departLane="best" departSpeed="max"/>  <!-- 10 in 5 min = 120 veh/h (0,5,3,0,2 per minute); goes on the same right arrow as SW_right -->
+    <!-- NE left: 0 counted in 5 min, not modelled. -->
+
+    <!-- TODO: Stoddard and Denbigh approaches: not counted yet.
+         Add once volumes are known (AT counts or a second clip). -->
+</routes>

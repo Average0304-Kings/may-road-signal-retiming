@@ -1,0 +1,7 @@
+<additional>
+    <!-- Right-turn bay (lane 2) and through lane (lane 1) of the May Rd approach. Interval 1 s. -->
+    <laneAreaDetector id="bay_a"  lane="1121530080_2"  pos="0" endPos="19.68" period="1" file="../results/e2_out.xml" friendlyPos="true" jamThreshold="1.0"/>
+    <laneAreaDetector id="bay_b"  lane="626290488#0_2" pos="0" endPos="19.04" period="1" file="../results/e2_out.xml" friendlyPos="true" jamThreshold="1.0"/>
+    <laneAreaDetector id="thru_a" lane="1121530080_1"  pos="0" endPos="19.68" period="1" file="../results/e2_out.xml" friendlyPos="true" jamThreshold="1.0"/>
+    <laneAreaDetector id="thru_b" lane="626290488#0_1" pos="0" endPos="19.04" period="1" file="../results/e2_out.xml" friendlyPos="true" jamThreshold="1.0"/>
+</additional>

@@ -1,1 +1,6 @@
 footage/
+footage/
+results/tmp/
+results/*.xml
+__pycache__/
+results/video/tmp/

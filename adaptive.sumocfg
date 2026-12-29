@@ -1,0 +1,21 @@
+<configuration>
+    <input>
+        <net-file value="network/may-road.net.xml"/>
+        <route-files value="demand/baseline.rou.xml"/>
+        <additional-files value="network/detectors.add.xml,results/tmp/tl_arrow_adaptive.add.xml"/>
+    </input>
+    <time>
+        <begin value="0"/>
+        <end value="3600"/>
+    </time>
+    <processing>
+        <scale value="1.5"/>
+    </processing>
+    <random_number>
+        <seed value="1"/>
+    </random_number>
+    <gui_only>
+        <start value="true"/>
+        <delay value="100"/>
+    </gui_only>
+</configuration>
