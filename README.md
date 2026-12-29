@@ -25,27 +25,31 @@ The right turn into Denbigh Ave has a protected right-turn lane (about 39 m, fit
 | arrow_plus8 | Fixed right arrow +8 s (98 s cycle) |
 | arrow_swap8 | +8 s arrow taken from the May Rd through green |
 | arrow_first | Right arrow before the through phase |
-| arrow_adaptive | Arrow 14-30 s, extends while cars are waiting |
-| arrow_adaptive24 | As above, capped at 24 s |
+| arrow_adaptive (**Adaptive 30s**) | Arrow 14-30 s, extends while cars are waiting |
+| arrow_adaptive24 (**Adaptive 24s**) | As above, capped at 24 s |
 
 ## Results (busy period, 1.5x traffic, mean wait in seconds)
 
 | Option | Right turn | May Rd straight | May Rd left | Opposing straight | Spillback |
 |---|---|---|---|---|---|
 | Baseline | 61 | 52 | 41 | 64 | 9.6% |
-| **Adaptive, 30 s cap** | **47** | **45** | **35** | **63** | **7.6%** |
-| Adaptive, 24 s cap | 53 | 46 | 37 | 64 | 8.9% |
+| **Adaptive 30s** | **47** | **45** | **35** | **63** | **7.6%** |
+| Adaptive 24s | 53 | 46 | 37 | 64 | 8.9% |
 | Fixed +8 s arrow | 38 | 48 | 39 | 78 | 5.1% |
 | Swap 8 s | 31 | 52 | 44 | 89 | 4.5% |
 | Arrow first | 71 | 35 | 30 | 54 | 1.4% |
 
 At normal traffic (1.0x) the adaptive options are within a couple of seconds of the baseline, because they only act when queues build.
 
+![Right-turn wait by option and traffic level](results/charts/1_right_turn_wait.png)
+![Change in wait for each movement](results/charts/2_who_pays.png)
+![How often the queue blocks the through lane](results/charts/3_spillback.png)
+
 ## Conclusion
 
 - The long right-turn wait is real: about a minute at busy times, with the queue blocking the straight lane about 10% of the time.
-- **Recommended: adaptive right arrow, 14 to 30 s.** At peak the right-turn wait falls about 23% (61 s to 47 s), the straight and left movements behind it improve by 6 to 7 s, and the opposing road does not wait longer (change of about -1 s, within the error of the simulation).
-- A 24 s cap is the cautious version: right-turn wait falls about 13% and nothing else gets worse.
+- **Recommended: Adaptive 30s (right arrow 14 to 30 s).** At peak the right-turn wait falls about 23% (61 s to 47 s), the straight and left movements behind it improve by 6 to 7 s, and the opposing road does not wait longer (change of about -1 s, within the error of the simulation).
+- Adaptive 24s is the cautious version: right-turn wait falls about 13% and nothing else gets worse.
 - The fixed +8 s arrow helps right-turners more (38 s) but costs the opposing road about 14 s, all day. Swapping time out of the through green, or putting the arrow first, either hurt the opposing road badly or make the right turn worse.
 - An earlier version of the model, with a simpler opposing approach, showed a clear cost to the opposing road. That cost disappeared once the approach had two lanes upstream, so the opposing-road result depends on that geometry and should be rechecked against the real lane layout.
 
@@ -66,3 +70,12 @@ python scripts\make_linkedin_cards.py
 python scripts\make_video.py
 ```
 Requires SUMO 1.29 on your PATH. Raw footage is not included.
+
+To watch the two plans in the SUMO viewer (run each in its own window):
+
+```
+sumo-gui -c baseline.sumocfg
+sumo-gui -c adaptive.sumocfg
+```
+ 
+Video: [Baseline vs Adaptive 30s in the SUMO viewer](results/video/May_Road_SUMO_side_by_side_40s.mp4) 

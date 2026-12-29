@@ -17,17 +17,18 @@ RUNS = ROOT / "results" / "runs.csv"
 OUT = ROOT / "results" / "charts"
 OUT.mkdir(parents=True, exist_ok=True)
 
-# Fixed colour per option (never changes between charts). Baseline is neutral grey.
+# Fixed colour per option (never changes between charts). Same palette as the LinkedIn carousel: blue = Baseline, green = Adaptive 30s.
 OPTS = ["baseline", "arrow_plus8", "arrow_swap8", "arrow_first", "arrow_adaptive", "arrow_adaptive24"]
-LABEL = {"baseline": "Baseline (measured plan)", "arrow_plus8": "Arrow +8 s (fixed)",
+LABEL = {"baseline": "Baseline", "arrow_plus8": "Arrow +8 s (fixed)",
          "arrow_swap8": "Arrow +8 s from through", "arrow_first": "Arrow before through",
-         "arrow_adaptive": "Adaptive arrow (14-30 s) - recommended", "arrow_adaptive24": "Adaptive arrow (14-24 s)"}
-COLOR = {"baseline": "#9c9c9c", "arrow_adaptive": "#257de0", "arrow_adaptive24": "#7a5bd1", "arrow_plus8": "#f47230",
-         "arrow_first": "#00b894", "arrow_swap8": "#f2a600"}
+         "arrow_adaptive": "Recommended: Adaptive 30s", "arrow_adaptive24": "Adaptive 24s"}
+COLOR = {"baseline": "#4aa8ff", "arrow_adaptive": "#3ddc97", "arrow_adaptive24": "#ff7eb6", "arrow_plus8": "#ff8a3d",
+         "arrow_first": "#b18cff", "arrow_swap8": "#ffd166"}
 SCALE_LABEL = {1.0: "Observed demand\n(video, 3 pm)", 1.5: "+50% demand\n(peak-like)", 2.0: "+100% demand\n(stress test)"}
-INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
+BG, INK, INK2, GRID = "#0d1b2e", "#f3f6fb", "#9db0c9", "#2a4666"
 
 plt.rcParams.update({"font.family": "DejaVu Sans", "axes.edgecolor": GRID, "axes.labelcolor": INK2,
+                     "figure.facecolor": BG, "axes.facecolor": BG, "savefig.facecolor": BG,
                      "xtick.color": INK2, "ytick.color": INK2, "text.color": INK,
                      "axes.spines.top": False, "axes.spines.right": False})
 
@@ -57,7 +58,7 @@ def chart1():
         xs = np.arange(len(scales)) + (j - 2.5) * (w + 0.01)
         m = [g.loc[(o, s), "mean"] for s in scales]
         e = [g.loc[(o, s), "ci"] for s in scales]
-        ax.bar(xs, m, w, color=COLOR[o], edgecolor="white", linewidth=1.5, label=LABEL[o])
+        ax.bar(xs, m, w, color=COLOR[o], edgecolor=BG, linewidth=1.5, label=LABEL[o])
         ax.errorbar(xs, m, yerr=e, fmt="none", ecolor=INK2, elinewidth=1, capsize=2)
         if o in ("baseline", "arrow_adaptive"):
             for x, v, ee in zip(xs, m, e):
@@ -65,7 +66,7 @@ def chart1():
     ax.set_xticks(range(len(scales))); ax.set_xticklabels([SCALE_LABEL[s] for s in scales], fontsize=10)
     ax.set_ylabel("Average right-turn wait, May Rd to Denbigh Ave (seconds)")
     style(ax)
-    ax.legend(ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.16), frameon=False, fontsize=9, handlelength=1.2)
+    ax.legend(ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.16), frameon=False, fontsize=9, handlelength=1.2, labelcolor=INK)
     title(fig, "Right-turn waits are shorter with a longer arrow, and the baseline gets much worse at peak",
           "Waiting time for vehicles turning right from May Rd (SW) to Denbigh Ave")
     fig.text(0.06, 0.015, NOTE, fontsize=8, color=INK2)
@@ -79,13 +80,13 @@ def chart2(scale=1.5):
     base = df[(df.option == "baseline") & (df.scale == scale)].set_index("seed")
     fig, ax = plt.subplots(figsize=(11, 6))
     fig.subplots_adjust(top=0.78, bottom=0.24, left=0.07, right=0.98)
-    w = 0.18
+    w = 0.15
     for j, o in enumerate(opts):
         d = df[(df.option == o) & (df.scale == scale)].set_index("seed")
-        xs = np.arange(len(movs)) + (j - 1.5) * (w + 0.01)
+        xs = np.arange(len(movs)) + (j - (len(opts) - 1) / 2) * (w + 0.01)
         diff = [(d[k + "_wait"] - base[k + "_wait"]) for k, _ in movs]
         m = [x.mean() for x in diff]; e = [ci(x) for x in diff]
-        ax.bar(xs, m, w, color=COLOR[o], edgecolor="white", linewidth=1.5, label=LABEL[o])
+        ax.bar(xs, m, w, color=COLOR[o], edgecolor=BG, linewidth=1.5, label=LABEL[o])
         ax.errorbar(xs, m, yerr=e, fmt="none", ecolor=INK2, elinewidth=1, capsize=2)
     ax.axhline(0, color=INK2, linewidth=1)
     ax.set_xticks(range(len(movs))); ax.set_xticklabels([l for _, l in movs], fontsize=10)
@@ -93,8 +94,8 @@ def chart2(scale=1.5):
     ax.text(len(movs) - 0.45, ax.get_ylim()[1] * 0.92, "longer wait", ha="right", fontsize=9, color=INK2)
     ax.text(len(movs) - 0.45, ax.get_ylim()[0] * 0.92, "shorter wait", ha="right", fontsize=9, color=INK2)
     style(ax)
-    ax.legend(ncol=4, loc="upper center", bbox_to_anchor=(0.5, -0.16), frameon=False, fontsize=9, handlelength=1.2)
-    title(fig, "Helping the right turn is paid for by the opposing through traffic",
+    ax.legend(ncol=4, loc="upper center", bbox_to_anchor=(0.5, -0.16), frameon=False, fontsize=9, handlelength=1.2, labelcolor=INK)
+    title(fig, "Fixed longer arrows are paid for by the opposing traffic. Adaptive 30s adds no wait",
           f"Change in wait vs the baseline plan at +{int((scale-1)*100)}% demand (peak-like). Below zero is better.")
     fig.text(0.06, 0.015, NOTE, fontsize=8, color=INK2)
     fig.savefig(OUT / "2_who_pays.png", dpi=200); plt.close(fig)
@@ -110,15 +111,15 @@ def chart3():
     for j, o in enumerate(pair):
         xs = np.arange(len(scales)) + (j - 0.5) * (w + 0.02)
         m = [g.loc[(o, s), "mean"] for s in scales]; e = [g.loc[(o, s), "ci"] for s in scales]
-        ax.bar(xs, m, w, color=COLOR[o], edgecolor="white", linewidth=1.5, label=LABEL[o])
+        ax.bar(xs, m, w, color=COLOR[o], edgecolor=BG, linewidth=1.5, label=LABEL[o])
         ax.errorbar(xs, m, yerr=e, fmt="none", ecolor=INK2, elinewidth=1, capsize=2)
         for x, v, ee in zip(xs, m, e):
             ax.text(x, v + ee + 0.25, f"{v:.1f}%", ha="center", fontsize=9)
     ax.set_xticks(range(len(scales))); ax.set_xticklabels([SCALE_LABEL[s] for s in scales], fontsize=10)
     ax.set_ylabel("% of time the queue backs into the through lane")
     style(ax)
-    ax.legend(ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.16), frameon=False, fontsize=9, handlelength=1.2)
-    title(fig, "The adaptive arrow cuts how often the queue blocks the through lane at peak",
+    ax.legend(ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.16), frameon=False, fontsize=9, handlelength=1.2, labelcolor=INK)
+    title(fig, "Adaptive 30s cuts how often the queue blocks the through lane at peak",
           "The right-turn bay holds about 6 cars (39 m); longer queues block through traffic")
     fig.text(0.06, 0.015, NOTE, fontsize=8, color=INK2)
     fig.savefig(OUT / "3_spillback.png", dpi=200); plt.close(fig)
